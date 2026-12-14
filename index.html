@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SakuKIP-K Pro — Keuangan Mahasiswa KIP-K</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --r: 16px;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --primary: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.2);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 50px; transition: .2s; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #312e81, #4f46e5 55%, #0284c7);
+      color: #fff;
+      padding: 20px 0 72px;
+    }
+    .topbar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; }
+    .brand p { font-size: 0.83rem; opacity: 0.9; }
+    .top-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      padding: 7px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .pill:hover { background: rgba(255,255,255,0.3); }
+
+    /* Tabs */
+    .nav-wrap { margin-top: -50px; margin-bottom: 18px; }
+    .tabs {
+      display: flex; gap: 6px; background: var(--card); padding: 6px;
+      border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1; min-width: 115px; padding: 10px 12px; border: none; background: transparent;
+      color: var(--muted); font-weight: 700; font-size: 0.85rem; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fade .2s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card); border-radius: var(--r); padding: 18px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card-head h2 { font-size: 1rem; font-weight: 700; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { margin-bottom: 0; }
+    .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
+    .kpi-sub { font-size: 0.77rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Health Score */
+    .health-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      background: linear-gradient(120deg, var(--primary-soft), var(--success-soft));
+      border: 1px solid var(--border); border-radius: var(--r); padding: 16px 20px; margin-bottom: 16px;
+    }
+    .health-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
+    .score-ring {
+      width: 62px; height: 62px; border-radius: 50%; background: var(--card);
+      border: 4px solid var(--success); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800;
+    }
+    .score-ring span { font-size: 1.2rem; line-height: 1; }
+    .score-ring small { font-size: 0.6rem; color: var(--muted); }
+
+    /* Quick Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--card2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    /* Form */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+    .fg { margin-bottom: 11px; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card2); color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .type-btn {
+      padding: 9px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--card2);
+      color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .type-btn.exp { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .type-btn.inc { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: none; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-success { background: var(--success-soft); color: var(--success); }
+
+    /* Filters & List */
+    .filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .filters { grid-template-columns: 1fr 1fr; } }
+    .tx-list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; }
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2);
+    }
+    .tx-info { min-width: 0; flex: 1; }
+    .tx-title { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 0.75rem; color: var(--muted); }
+    .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tx-amt { font-weight: 800; font-size: 0.92rem; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+    .icon-btn.del:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* Charts & Progress */
+    .donut-box { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .legend { flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 7px; }
+    .leg-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+    .prog-wrap { margin-bottom: 12px; }
+    .prog-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .prog-bar { height: 9px; background: var(--card2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width .3s; }
+
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-primary { color: var(--primary); }
+    .text-warning { color: var(--warning); }
+    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 0.88rem; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+
+    @media print {
+      .topbar, .nav-wrap, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+      .tab-panel { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="logo">🎓</div>
+          <div>
+            <h1>SakuKIP-K Pro</h1>
+            <p id="headerSubtitle">Klaster 1 • Target bertahan hingga akhir bulan</p>
+          </div>
+        </div>
+        <div class="top-btns">
+          <button class="pill" onclick="loadDemoData()">✨ Muat Data Demo</button>
+          <button class="pill" onclick="toggleDark()" id="darkBtn">🌙 Mode Gelap</button>
+          <button class="pill" onclick="window.print()">🖨️ Cetak</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container nav-wrap">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dash', this)">📊 Dashboard</button>
+      <button class="tab-btn" onclick="switchTab('tx', this)">💸 Transaksi</button>
+      <button class="tab-btn" onclick="switchTab('plan', this)">🎯 Anggaran & Target</button>
+      <button class="tab-btn" onclick="switchTab('set', this)">⚙️ Pengaturan KIP-K</button>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dash" class="tab-panel active">
+      <div class="health-box">
+        <div class="health-left">
+          <div class="score-ring" id="scoreRing">
+            <span id="healthScore">100</span>
+            <small>SKOR</small>
+          </div>
+          <div>
+            <div style="font-weight: 800; font-size: 1rem;" id="healthTitle">Keuangan Sehat!</div>
+            <div style="font-size: 0.83rem; color: var(--muted);" id="healthAdvice">Mulai catat pemasukan KIP-K dan pengeluaranmu.</div>
+          </div>
+        </div>
+        <span class="badge" id="healthBadge" style="background: var(--success-soft); color: var(--success);">AMAN TERKENDALI</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Saldo Dompet Saat Ini</div>
+          <div class="kpi-val text-primary" id="kpiSaldo">Rp 0</div>
+          <div class="kpi-sub" id="kpiKlasterInfo">Dana KIP-K & Lainnya</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Batas Aman Harian</div>
+          <div class="kpi-val text-warning" id="kpiDaily">Rp 0</div>
+          <div class="kpi-sub" id="kpiDaysLeft">Sisa hari: -</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Pemasukan Bulan Ini</div>
+          <div class="kpi-val text-success" id="kpiIn">Rp 0</div>
+          <div class="kpi-sub" id="kpiMonth1">-</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Pengeluaran Bulan Ini</div>
+          <div class="kpi-val text-danger" id="kpiOut">Rp 0</div>
+          <div class="kpi-sub" id="kpiBurnRate">Rata-rata 0/hari</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>⚡ Catat Cepat (1-Klik Pengeluaran Rutin)</h2>
+          <span style="font-size: 0.78rem; color: var(--muted);">Langsung tersimpan hari ini</span>
+        </div>
+        <div class="chips">
+          <button class="chip" onclick="quickAdd('Makan Warteg / Kantin', 15000, 'Makan & Minum')">🍛 Warteg Rp15rb</button>
+          <button class="chip" onclick="quickAdd('Es Teh / Kopi Kampus', 5000, 'Makan & Minum')">🧋 Minum Rp5rb</button>
+          <button class="chip" onclick="quickAdd('Print & Fotokopi Tugas', 10000, 'Kebutuhan Kuliah')">📄 Print Rp10rb</button>
+          <button class="chip" onclick="quickAdd('Bensin / Ojek Kampus', 20000, 'Transportasi')">🛵 Transport Rp20rb</button>
+          <button class="chip" onclick="quickAdd('Paket Kuota Internet', 50000, 'Kebutuhan Kuliah')">📶 Kuota Rp50rb</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>🍩 Porsi Pengeluaran Bulan Ini</h2>
+          </div>
+          <div id="donutContainer" class="donut-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>📈 Tren 6 Bulan Terakhir</h2>
+            <span style="font-size: 0.76rem; color: var(--muted);">Hijau: Masuk | Merah: Keluar</span>
+          </div>
+          <div id="barContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRANSAKSI -->
+    <section id="tab-tx" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="formTitle">➕ Catat Transaksi Baru</h2>
+            <button id="cancelEditBtn" class="btn btn-sm btn-outline" style="display:none;" onclick="resetForm()">Batal Edit</button>
+          </div>
+          <div class="type-switch">
+            <button type="button" id="btnExp" class="type-btn exp" onclick="setTxType('expense')">Pengeluaran</button>
+            <button type="button" id="btnInc" class="type-btn" onclick="setTxType('income')">Pemasukan</button>
+          </div>
+          <form id="txForm">
+            <input type="hidden" id="editId" />
+            <div class="form-row">
+              <div class="fg">
+                <label>Nominal (Rp)</label>
+                <input type="number" id="txAmount" min="1" placeholder="15000" required />
+              </div>
+              <div class="fg">
+                <label>Tanggal</label>
+                <input type="date" id="txDate" required />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Kategori</label>
+              <select id="txCat" required></select>
+            </div>
+            <div class="fg">
+              <label>Keterangan</label>
+              <input type="text" id="txDesc" placeholder="Contoh: Pencairan KIP-K Semester 3 / Makan siang" required />
+            </div>
+            <button type="submit" class="btn btn-primary" id="submitTxBtn">Simpan Catatan</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>📜 Riwayat Transaksi</h2>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-outline" onclick="exportCSV()">📥 CSV</button>
+            </div>
+          </div>
+          <div class="filters">
+            <input type="text" id="fSearch" placeholder="Cari catatan..." oninput="renderAll()" />
+            <input type="month" id="fMonth" onchange="renderAll()" />
+            <select id="fType" onchange="renderAll()">
+              <option value="all">Semua Jenis</option>
+              <option value="income">Pemasukan</option>
+              <option value="expense">Pengeluaran</option>
+            </select>
+            <select id="fCat" onchange="renderAll()">
+              <option value="all">Semua Kategori</option>
+            </select>
+          </div>
+          <div id="txList" class="tx-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANGGARAN & TARGET -->
+    <section id="tab-plan" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>🛡️ Kontrol Anggaran Bulanan</h2>
+          </div>
+          <form id="budgetForm" class="form-row" style="margin-bottom: 14px;">
+            <select id="bCat"></select>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="bLimit" placeholder="Batas Rp/bulan" min="1000" required />
+              <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">Atur</button>
+            </div>
+          </form>
+          <div id="budgetList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>🎯 Target Tabungan (Wishlist)</h2>
+          </div>
+          <form id="goalForm" style="margin-bottom: 14px;">
+            <div class="form-row">
+              <div class="fg">
+                <label>Nama Target</label>
+                <input type="text" id="gName" placeholder="Contoh: Laptop Skripsi" required />
+              </div>
+              <div class="fg">
+                <label>Target Dana (Rp)</label>
+                <input type="number" id="gTarget" placeholder="3500000" min="1000" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">+ Tambah Target Tabungan</button>
+          </form>
+          <div id="goalList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PENGATURAN KIP-K -->
+    <section id="tab-set" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>🎓 Profil & Klaster KIP-K</h2>
+          </div>
+          <div class="fg">
+            <label>Klaster Bantuan Biaya Hidup KIP-K</label>
+            <select id="setKlaster">
+              <option value="800000">Klaster 1 — Rp 800.000 / bulan (Rp 4,8 jt/sem)</option>
+              <option value="950000">Klaster 2 — Rp 950.000 / bulan (Rp 5,7 jt/sem)</option>
+              <option value="1100000">Klaster 3 — Rp 1.100.000 / bulan (Rp 6,6 jt/sem)</option>
+              <option value="1250000">Klaster 4 — Rp 1.250.000 / bulan (Rp 7,5 jt/sem)</option>
+              <option value="1400000">Klaster 5 — Rp 1.400.000 / bulan (Rp 8,4 jt/sem)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Target Bertahan Hingga Tanggal (Pencairan Berikutnya / Akhir Bulan)</label>
+            <input type="date" id="setTargetDate" />
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">Simpan Pengaturan KIP-K</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>💾 Backup & Manajemen Data</h2>
+          </div>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom: 14px;">
+            Seluruh data tersimpan secara lokal di browser Anda. Lakukan backup JSON secara berkala agar aman saat ganti perangkat.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn btn-outline" onclick="exportJSON()">⬇️ Backup Data (JSON)</button>
+            <label class="btn btn-outline" style="cursor:pointer; text-align:center;">
+              ⬆️ Pulihkan Data dari Backup (JSON)
+              <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+            </label>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Reset / Hapus Semua Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const KEYS = {
+      TX: 'sakukipk_tx_v2',
+      BUDGET: 'sakukipk_budget_v2',
+      GOALS: 'sakukipk_goals_v2',
+      SET: 'sakukipk_set_v2',
+      DARK: 'sakukipk_dark_v2'
+    };
+
+    const CATS = {
+      income: ['Pencairan Biaya Hidup KIP-K', 'Kerja Part-Time / Freelance', 'Kiriman Orang Tua', 'Beasiswa / Lomba', 'Pemasukan Lainnya'],
+      expense: ['Makan & Minum', 'Kos / Listrik / Air', 'Kebutuhan Kuliah', 'Transportasi', 'Tabungan / Darurat', 'Hiburan & Sosial', 'Lainnya']
+    };
+
+    const PALETTE = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899'];
+
+    let transactions = JSON.parse(localStorage.getItem(KEYS.TX)) || [];
+    let budgets = JSON.parse(localStorage.getItem(KEYS.BUDGET)) || {
+      'Makan & Minum': 450000,
+      'Kos / Listrik / Air': 350000,
+      'Kebutuhan Kuliah': 150000
+    };
+    let goals = JSON.parse(localStorage.getItem(KEYS.GOALS)) || [];
+    let settings = JSON.parse(localStorage.getItem(KEYS.SET)) || {
+      klaster: 950000,
+      targetDate: getEndOfMonthStr()
+    };
+
+    let txType = 'expense';
+
+    function getTodayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function getEndOfMonthStr() {
+      const now = new Date();
+      const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      return end.getFullYear() + '-' + String(end.getMonth() + 1).padStart(2, '0') + '-' + String(end.getDate()).padStart(2, '0');
+    }
+
+    function formatRp(n) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n || 0);
+    }
+
+    function formatDateID(s) {
+      if (!s) return '-';
+      const d = new Date(s + 'T00:00:00');
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function saveAll() {
+      localStorage.setItem(KEYS.TX, JSON.stringify(transactions));
+      localStorage.setItem(KEYS.BUDGET, JSON.stringify(budgets));
+      localStorage.setItem(KEYS.GOALS, JSON.stringify(goals));
+      localStorage.setItem(KEYS.SET, JSON.stringify(settings));
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function toggleDark() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem(KEYS.DARK, isDark ? '1' : '0');
+      document.getElementById('darkBtn').textContent = isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+    }
+
+    function setTxType(type) {
+      txType = type;
+      document.getElementById('btnExp').className = 'type-btn' + (type === 'expense' ? ' exp' : '');
+      document.getElementById('btnInc').className = 'type-btn' + (type === 'income' ? ' inc' : '');
+      const sel = document.getElementById('txCat');
+      sel.innerHTML = '';
+      CATS[type].forEach(c => {
+        const o = document.createElement('option');
+        o.value = c; o.textContent = c; sel.appendChild(o);
+      });
+    }
+
+    function populateStaticSelects() {
+      const fCat = document.getElementById('fCat');
+      fCat.innerHTML = '<option value="all">Semua Kategori</option>';
+      [...CATS.income, ...CATS.expense].forEach(c => {
+        const o = document.createElement('option');
+        o.value = c; o.textContent = c; fCat.appendChild(o);
+      });
+
+      const bCat = document.getElementById('bCat');
+      bCat.innerHTML = '';
+      CATS.expense.forEach(c => {
+        const o = document.createElement('option');
+        o.value = c; o.textContent = c; bCat.appendChild(o);
+      });
+    }
+
+    function quickAdd(desc, amount, category) {
+      transactions.push({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        type: 'expense',
+        amount,
+        category,
+        desc,
+        date: getTodayStr()
+      });
+      saveAll();
+      renderAll();
+    }
+
+    document.getElementById('txForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const amount = parseInt(document.getElementById('txAmount').value, 10);
+      const date = document.getElementById('txDate').value;
+      const category = document.getElementById('txCat').value;
+      const desc = document.getElementById('txDesc').value.trim();
+      if (!amount || amount <= 0 || !desc || !date) return;
+
+      if (editId) {
+        const idx = transactions.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          transactions[idx] = { id: editId, type: txType, amount, category, desc, date };
+        }
+      } else {
+        transactions.push({
+          id: Date.now().toString(),
+          type: txType, amount, category, desc, date
+        });
+      }
+      saveAll();
+      resetForm();
+      renderAll();
+    });
+
+    function editTx(id) {
+      const t = transactions.find(x => x.id === id);
+      if (!t) return;
+      setTxType(t.type);
+      document.getElementById('editId').value = t.id;
+      document.getElementById('txAmount').value = t.amount;
+      document.getElementById('txDate').value = t.date;
+      document.getElementById('txCat').value = t.category;
+      document.getElementById('txDesc').value = t.desc;
+      document.getElementById('formTitle').textContent = '✏️ Edit Transaksi';
+      document.getElementById('submitTxBtn').textContent = 'Update Catatan';
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      switchTab('tx', document.querySelectorAll('.tab-btn')[1]);
+    }
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txDesc').value = '';
+      document.getElementById('txDate').value = getTodayStr();
+      document.getElementById('formTitle').textContent = '➕ Catat Transaksi Baru';
+      document.getElementById('submitTxBtn').textContent = 'Simpan Catatan';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    function deleteTx(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      transactions = transactions.filter(t => t.id !== id);
+      saveAll();
+      renderAll();
+    }
+
+    document.getElementById('budgetForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const cat = document.getElementById('bCat').value;
+      const limit = parseInt(document.getElementById('bLimit').value, 10);
+      if (!limit || limit <= 0) return;
+      budgets[cat] = limit;
+      document.getElementById('bLimit').value = '';
+      saveAll();
+      renderAll();
+    });
+
+    document.getElementById('goalForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('gName').value.trim();
+      const target = parseInt(document.getElementById('gTarget').value, 10);
+      if (!name || !target) return;
+      goals.push({ id: Date.now().toString(), name, target, saved: 0 });
+      document.getElementById('gName').value = '';
+      document.getElementById('gTarget').value = '';
+      saveAll();
+      renderAll();
+    });
+
+    function depositGoal(id) {
+      const g = goals.find(x => x.id === id);
+      if (!g) return;
+      const val = prompt(`Masukkan nominal yang ditabung untuk "${g.name}" (Rp):`, '50000');
+      const amt = parseInt(val, 10);
+      if (!amt || amt <= 0) return;
+      g.saved += amt;
+      saveAll();
+      renderAll();
+    }
+
+    function deleteGoal(id) {
+      if (!confirm('Hapus target tabungan ini?')) return;
+      goals = goals.filter(x => x.id !== id);
+      saveAll();
+      renderAll();
+    }
+
+    function saveSettings() {
+      settings.klaster = parseInt(document.getElementById('setKlaster').value, 10);
+      settings.targetDate = document.getElementById('setTargetDate').value || getEndOfMonthStr();
+      saveAll();
+      renderAll();
+      alert('Pengaturan KIP-K berhasil disimpan!');
+    }
+
+    function renderAll() {
+      const now = new Date();
+      const curMonth = getTodayStr().slice(0, 7);
+      const klasterLabel = {
+        800000: 'Klaster 1 (Rp 800rb/bln)',
+        950000: 'Klaster 2 (Rp 950rb/bln)',
+        1100000: 'Klaster 3 (Rp 1,1jt/bln)',
+        1250000: 'Klaster 4 (Rp 1,25jt/bln)',
+        1400000: 'Klaster 5 (Rp 1,4jt/bln)'
+      }[settings.klaster] || 'KIP-K';
+
+      document.getElementById('headerSubtitle').textContent = `${klasterLabel} • Target bertahan s.d ${formatDateID(settings.targetDate)}`;
+
+      let totalSaldo = 0, mIn = 0, mOut = 0;
+      const catExpense = {};
+      transactions.forEach(t => {
+        totalSaldo += t.type === 'income' ? t.amount : -t.amount;
+        if (t.date.startsWith(curMonth)) {
+          if (t.type === 'income') mIn += t.amount;
+          else {
+            mOut += t.amount;
+            catExpense[t.category] = (catExpense[t.category] || 0) + t.amount;
+          }
+        }
+      });
+
+      const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target0 = new Date(settings.targetDate + 'T00:00:00');
+      const daysLeft = Math.max(1, Math.ceil((target0 - today0) / 86400000) + 1);
+      const dailySafe = totalSaldo > 0 ? Math.floor(totalSaldo / daysLeft) : 0;
+      const dayOfMonth = now.getDate();
+      const burnRate = Math.round(mOut / dayOfMonth);
+
+      document.getElementById('kpiSaldo').textContent = formatRp(totalSaldo);
+      document.getElementById('kpiKlasterInfo').textContent = `Proyeksi 1 sem: ${formatRp(settings.klaster * 6)}`;
+      document.getElementById('kpiDaily').textContent = formatRp(dailySafe);
+      document.getElementById('kpiDaysLeft').textContent = `Untuk ${daysLeft} hari ke depan`;
+      document.getElementById('kpiIn').textContent = formatRp(mIn);
+      document.getElementById('kpiMonth1').textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      document.getElementById('kpiOut').textContent = formatRp(mOut);
+      document.getElementById('kpiBurnRate').textContent = `Rata-rata ${formatRp(burnRate)}/hari`;
+
+      // Health Score
+      let score = 100;
+      if (totalSaldo <= 0) score = 20;
+      else {
+        if (burnRate > dailySafe && dailySafe > 0) score -= 30;
+        if (mOut > mIn && mIn > 0) score -= 20;
+        if (dailySafe < 15000) score -= 20;
+      }
+      score = Math.max(10, Math.min(100, score));
+
+      const ring = document.getElementById('scoreRing');
+      const badge = document.getElementById('healthBadge');
+      const hTitle = document.getElementById('healthTitle');
+      const hAdv = document.getElementById('healthAdvice');
+      document.getElementById('healthScore').textContent = score;
+
+      if (score >= 80) {
+        ring.style.borderColor = 'var(--success)';
+        badge.style.background = 'var(--success-soft)'; badge.style.color = 'var(--success)';
+        badge.textContent = 'AMAN TERKENDALI';
+        hTitle.textContent = 'Keuangan Mahasiswa Teladan!';
+        hAdv.textContent = `Jatah harianmu ${formatRp(dailySafe)} masih aman di atas rata-rata pengeluaran (${formatRp(burnRate)}/hari).`;
+      } else if (score >= 55) {
+        ring.style.borderColor = 'var(--warning)';
+        badge.style.background = 'var(--warning-soft)'; badge.style.color = 'var(--warning)';
+        badge.textContent = 'MODE HEMAT';
+        hTitle.textContent = 'Mulai Jaga Pengeluaran';
+        hAdv.textContent = `Batasi pengeluaran harian maksimal ${formatRp(dailySafe)} agar dana KIP-K cukup sampai ${formatDateID(settings.targetDate)}.`;
+      } else {
+        ring.style.borderColor = 'var(--danger)';
+        badge.style.background = 'var(--danger-soft)'; badge.style.color = 'var(--danger)';
+        badge.textContent = 'WASPADA / KRITIS';
+        hTitle.textContent = 'Mode Survival Diaktifkan!';
+        hAdv.textContent = totalSaldo <= 0
+          ? 'Saldo kosong/minus! Catat pemasukan KIP-K atau cari tambahan dana darurat.'
+          : `Pengeluaran (${formatRp(burnRate)}/hr) lebih besar dari jatah aman (${formatRp(dailySafe)}/hr). Kurangi jajan non-esensial.`;
+      }
+
+      renderDonut(catExpense, mOut);
+      renderBars();
+      renderTransactions();
+      renderBudgets(catExpense);
+      renderGoals();
+    }
+
+    function renderDonut(catExpense, totalOut) {
+      const box = document.getElementById('donutContainer');
+      const entries = Object.entries(catExpense).sort((a, b) => b[1] - a[1]);
+      if (!entries.length || totalOut <= 0) {
+        box.innerHTML = '<div class="empty">Belum ada pengeluaran bulan ini untuk ditampilkan.</div>';
+        return;
+      }
+
+      const r = 64, c = 2 * Math.PI * r;
+      let offset = 0, circles = '', legend = '';
+      entries.forEach(([cat, amt], idx) => {
+        const pct = amt / totalOut;
+        const dash = pct * c;
+        const color = PALETTE[idx % PALETTE.length];
+        circles += `<circle cx="85" cy="85" r="${r}" fill="transparent" stroke="${color}" stroke-width="24" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}"></circle>`;
+        offset += dash;
+        legend += `<div class="leg-item"><span><span class="dot" style="background:${color}"></span>${cat}</span><strong>${Math.round(pct * 100)}%</strong></div>`;
+      });
+
+      box.innerHTML = `
+        <svg width="170" height="170" viewBox="0 0 170 170" style="transform:rotate(-90deg);flex-shrink:0;">
+          ${circles}
+        </svg>
+        <div class="legend">${legend}</div>
+      `;
+    }
+
+    function renderBars() {
+      const box = document.getElementById('barContainer');
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        const label = d.toLocaleDateString('id-ID', { month: 'short' });
+        months.push({ key, label, inc: 0, exp: 0 });
+      }
+
+      transactions.forEach(t => {
+        const m = months.find(x => t.date.startsWith(x.key));
+        if (m) {
+          if (t.type === 'income') m.inc += t.amount;
+          else m.exp += t.amount;
+        }
+      });
+
+      const maxVal = Math.max(100000, ...months.map(m => Math.max(m.inc, m.exp)));
+      let cols = '';
+      months.forEach(m => {
+        const hInc = Math.round((m.inc / maxVal) * 120);
+        const hExp = Math.round((m.exp / maxVal) * 120);
+        cols += `
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <div style="height:125px; display:flex; align-items:flex-end; gap:4px;">
+              <div title="Masuk: ${formatRp(m.inc)}" style="width:14px; height:${hInc}px; background:var(--success); border-radius:4px 4px 0 0;"></div>
+              <div title="Keluar: ${formatRp(m.exp)}" style="width:14px; height:${hExp}px; background:var(--danger); border-radius:4px 4px 0 0;"></div>
+            </div>
+            <span style="font-size:0.75rem; color:var(--muted); font-weight:600;">${m.label}</span>
+          </div>
+        `;
+      });
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px; padding-top:10px;">${cols}</div>`;
+    }
+
+    function renderTransactions() {
+      const q = document.getElementById('fSearch').value.toLowerCase();
+      const fm = document.getElementById('fMonth').value;
+      const ft = document.getElementById('fType').value;
+      const fc = document.getElementById('fCat').value;
+
+      const list = transactions.filter(t => {
+        if (fm && !t.date.startsWith(fm)) return false;
+        if (ft !== 'all' && t.type !== ft) return false;
+        if (fc !== 'all' && t.category !== fc) return false;
+        if (q && !t.desc.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+      const el = document.getElementById('txList');
+      el.innerHTML = '';
+      if (!list.length) {
+        el.innerHTML = '<div class="empty">Belum ada transaksi yang sesuai filter.</div>';
+        return;
+      }
+
+      list.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'tx-item';
+
+        const info = document.createElement('div');
+        info.className = 'tx-info';
+        const title = document.createElement('div');
+        title.className = 'tx-title';
+        title.textContent = t.desc;
+        const meta = document.createElement('div');
+        meta.className = 'tx-meta';
+        meta.textContent = `${formatDateID(t.date)} • ${t.category}`;
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        const right = document.createElement('div');
+        right.className = 'tx-right';
+        const amt = document.createElement('div');
+        amt.className = 'tx-amt ' + (t.type === 'income' ? 'text-success' : 'text-danger');
+        amt.textContent = (t.type === 'income' ? '+' : '-') + formatRp(t.amount);
+
+        const eBtn = document.createElement('button');
+        eBtn.className = 'icon-btn'; eBtn.textContent = '✏️'; eBtn.title = 'Edit';
+        eBtn.onclick = () => editTx(t.id);
+
+        const dBtn = document.createElement('button');
+        dBtn.className = 'icon-btn del'; dBtn.textContent = '🗑️'; dBtn.title = 'Hapus';
+        dBtn.onclick = () => deleteTx(t.id);
+
+        right.append(amt, eBtn, dBtn);
+        row.append(info, right);
+        el.appendChild(row);
+      });
+    }
+
+    function renderBudgets(catExpense) {
+      const box = document.getElementById('budgetList');
+      box.innerHTML = '';
+      const entries = Object.entries(budgets);
+      if (!entries.length) {
+        box.innerHTML = '<div class="empty">Belum ada batas anggaran diatur.</div>';
+        return;
+      }
+      entries.forEach(([cat, limit]) => {
+        const spent = catExpense[cat] || 0;
+        const pct = Math.min(100, Math.round((spent / limit) * 100));
+        const color = pct >= 100 ? 'var(--danger)' : pct >= 75 ? 'var(--warning)' : 'var(--success)';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'prog-wrap';
+        wrap.innerHTML = `
+          <div class="prog-head">
+            <span></span>
+            <span>${formatRp(spent)} / ${formatRp(limit)} (${pct}%)</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%; background:${color};"></div></div>
+        `;
+        wrap.querySelector('.prog-head span:first-child').textContent = cat;
+        box.appendChild(wrap);
+      });
+    }
+
+    function renderGoals() {
+      const box = document.getElementById('goalList');
+      box.innerHTML = '';
+      if (!goals.length) {
+        box.innerHTML = '<div class="empty">Belum ada target tabungan. Tambah wishlist kuliahmu!</div>';
+        return;
+      }
+      goals.forEach(g => {
+        const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+        const card = document.createElement('div');
+        card.style.cssText = 'padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--card2); margin-bottom:10px;';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong class="g-name"></strong>
+            <span style="font-size:0.78rem; color:var(--muted);">${pct}% tercapai</span>
+          </div>
+          <div class="prog-bar" style="margin-bottom:8px;"><div class="prog-fill" style="width:${pct}%; background:var(--primary);"></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.8rem;">${formatRp(g.saved)} / ${formatRp(g.target)}</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-success" onclick="depositGoal('${g.id}')">+ Nabung</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteGoal('${g.id}')">Hapus</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('.g-name').textContent = g.name;
+        box.appendChild(card);
+      });
+    }
+
+    function loadDemoData() {
+      if (transactions.length > 0 && !confirm('Muat data demo akan menambahkan contoh transaksi ke catatan saat ini. Lanjutkan?')) return;
+      const today = new Date();
+      const ym = (offset) => {
+        const d = new Date(today.getFullYear(), today.getMonth() - offset, 15);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      };
+      const cur = ym(0);
+      transactions = [
+        { id: 'd1', type: 'income', amount: 1100000, category: 'Pencairan Biaya Hidup KIP-K', desc: 'Alokasi Biaya Hidup KIP-K Bulan Ini', date: cur + '-02' },
+        { id: 'd2', type: 'income', amount: 250000, category: 'Kerja Part-Time / Freelance', desc: 'Jasa Desain Poster Himpro', date: cur + '-08' },
+        { id: 'd3', type: 'expense', amount: 350000, category: 'Kos / Listrik / Air', desc: 'Bayar Kos Bulanan + Listrik', date: cur + '-03' },
+        { id: 'd4', type: 'expense', amount: 220000, category: 'Makan & Minum', desc: 'Makan Harian Warteg & Kantin', date: cur + '-10' },
+        { id: 'd5', type: 'expense', amount: 85000, category: 'Kebutuhan Kuliah', desc: 'Kuota Internet + Print Makalah', date: cur + '-11' },
+        { id: 'd6', type: 'expense', amount: 60000, category: 'Transportasi', desc: 'Bensin Motor Kuliah', date: cur + '-12' },
+        { id: 'd7', type: 'expense', amount: 45000, category: 'Hiburan & Sosial', desc: 'Nongkrong Bareng Teman Kelas', date: cur + '-14' },
+        { id: 'd8', type: 'income', amount: 1100000, category: 'Pencairan Biaya Hidup KIP-K', desc: 'Dana KIP-K Bulan Lalu', date: ym(1) + '-02' },
+        { id: 'd9', type: 'expense', amount: 890000, category: 'Makan & Minum', desc: 'Total Pengeluaran Bulan Lalu', date: ym(1) + '-20' },
+        { id: 'd10', type: 'income', amount: 1100000, category: 'Pencairan Biaya Hidup KIP-K', desc: 'Dana KIP-K 2 Bulan Lalu', date: ym(2) + '-02' },
+        { id: 'd11', type: 'expense', amount: 950000, category: 'Kos / Listrik / Air', desc: 'Kebutuhan Kos & Makan', date: ym(2) + '-18' }
+      ];
+      goals = [
+        { id: 'g1', name: 'Dana Darurat Mahasiswa', target: 1000000, saved: 450000 },
+        { id: 'g2', name: 'Upgrade RAM Laptop Skripsi', target: 500000, saved: 300000 }
+      ];
+      saveAll();
+      renderAll();
+      alert('Data demo berhasil dimuat!');
+    }
+
+    function exportCSV() {
+      if (!transactions.length) return alert('Belum ada data.');
+      const head = ['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Nominal'];
+      const rows = transactions.map(t => [
+        t.date, t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+        `"${t.category}"`, `"${t.desc.replace(/"/g, '""')}"`, t.amount
+      ]);
+      const blob = new Blob([[head.join(','), ...rows.map(r => r.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sakukipk-${getTodayStr()}.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      const data = { transactions, budgets, goals, settings };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-sakukipk-${getTodayStr()}.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.transactions)) transactions = data.transactions;
+          if (data.budgets) budgets = data.budgets;
+          if (Array.isArray(data.goals)) goals = data.goals;
+          if (data.settings) settings = data.settings;
+          saveAll();
+          renderAll();
+          alert('Backup berhasil dipulihkan!');
+        } catch {
+          alert('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (!confirm('Yakin hapus SEMUA data transaksi, anggaran, dan target tabungan?')) return;
+      transactions = [];
+      goals = [];
+      saveAll();
+      renderAll();
+    }
+
+    // Init
+    if (localStorage.getItem(KEYS.DARK) === '1') {
+      document.body.classList.add('dark');
+      document.getElementById('darkBtn').textContent = '☀️ Mode Terang';
+    }
+    document.getElementById('txDate').value = getTodayStr();
+    document.getElementById('fMonth').value = getTodayStr().slice(0, 7);
+    document.getElementById('setKlaster').value = settings.klaster;
+    document.getElementById('setTargetDate').value = settings.targetDate;
+
+    setTxType('expense');
+    populateStaticSelects();
+    renderAll();
+  </script>
+</body>
+</html>
